@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Pipeline Kanban — User Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f1117;
+  --ink2: #3a3d4a;
+  --ink3: #737689;
+  --paper: #fafaf8;
+  --paper2: #f2f1ed;
+  --paper3: #e8e6e0;
+  --rule: #ddd9d0;
+  --blue: #1d4ed8;
+  --blue-light: #eff6ff;
+  --blue-mid: #bfdbfe;
+  --teal: #0d7377;
+  --teal-light: #e8f7f7;
+  --coral: #c2410c;
+  --coral-light: #fff1ee;
+  --green: #166534;
+  --green-light: #dcfce7;
+  --amber: #92400e;
+  --amber-light: #fffbeb;
+  --red: #991b1b;
+  --red-light: #fef2f2;
+  --gray-light: #f4f3ef;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+/* ── Layout ── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--ink);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.sidebar-logo .logo-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,.4);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.sidebar-logo .logo-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.sidebar-logo .logo-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,.45);
+  margin-top: 4px;
+}
+
+.nav { padding: 16px 0; flex: 1; }
+
+.nav-section {
+  padding: 8px 24px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255,255,255,.3);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 24px;
+  color: rgba(255,255,255,.65);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all .15s;
+  border-left: 2px solid transparent;
+}
+
+.nav a:hover, .nav a.active {
+  color: #fff;
+  background: rgba(255,255,255,.06);
+  border-left-color: #60a5fa;
+}
+
+.nav a .nav-icon { font-size: 14px; width: 18px; text-align: center; opacity: .7; }
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 48px 80px;
+  max-width: 900px;
+}
+
+/* ── Hero ── */
+.hero {
+  padding: 60px 0 48px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 48px;
+}
+
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 44px;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.hero-title span { color: var(--blue); }
+
+.hero-desc {
+  font-size: 17px;
+  color: var(--ink2);
+  max-width: 600px;
+  line-height: 1.65;
+  margin-bottom: 28px;
+}
+
+.hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-blue { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-mid); }
+.badge-teal { background: var(--teal-light); color: var(--teal); border: 1px solid #99d4d5; }
+.badge-green { background: var(--green-light); color: var(--green); border: 1px solid #bbf7d0; }
+
+/* ── Sections ── */
+.section { margin-bottom: 56px; }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ink3);
+  flex-shrink: 0;
+}
+
+h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 24px 0 10px;
+}
+
+p { color: var(--ink2); margin-bottom: 12px; }
+
+/* ── Cards ── */
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+
+.info-card {
+  background: var(--paper2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: box-shadow .2s;
+}
+
+.info-card:hover { box-shadow: var(--shadow); }
+
+.info-card .card-icon { font-size: 24px; margin-bottom: 10px; }
+.info-card .card-title { font-weight: 600; font-size: 15px; color: var(--ink); margin-bottom: 6px; }
+.info-card .card-desc { font-size: 13px; color: var(--ink3); line-height: 1.5; }
+.info-card .card-sub { font-size: 12px; color: var(--ink3); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+
+/* ── Tables ── */
+.tbl-wrap { overflow-x: auto; margin: 16px 0; border-radius: var(--radius); border: 1px solid var(--rule); box-shadow: var(--shadow); }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+thead { background: var(--ink); }
+thead th { color: #fff; padding: 11px 16px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+
+tbody tr { border-bottom: 1px solid var(--rule); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--paper2); }
+tbody td { padding: 10px 16px; color: var(--ink2); vertical-align: middle; }
+tbody td strong { color: var(--ink); font-weight: 600; }
+
+.td-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink3); text-align: center; }
+.td-stage { font-weight: 600; color: var(--ink); }
+.td-lost { color: var(--red); }
+.td-nobid { color: var(--ink3); }
+.td-complete { color: var(--green); }
+.td-hold { color: var(--amber); }
+
+/* ── Alert boxes ── */
+.alert {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  margin: 16px 0;
+  border: 1px solid;
+}
+
+.alert-icon { font-size: 18px; flex-shrink: 0; line-height: 1.5; }
+.alert-content { font-size: 14px; line-height: 1.6; }
+.alert-content strong { display: block; margin-bottom: 2px; }
+
+.alert-info { background: var(--blue-light); border-color: var(--blue-mid); color: #1e3a6e; }
+.alert-warn { background: var(--amber-light); border-color: #fcd34d; color: var(--amber); }
+.alert-danger { background: var(--red-light); border-color: #fca5a5; color: var(--red); }
+.alert-success { background: var(--green-light); border-color: #86efac; color: var(--green); }
+
+/* ── Steps ── */
+.steps { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+
+.step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  background: var(--paper2);
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  transition: all .15s;
+}
+
+.step:hover { box-shadow: var(--shadow); border-color: var(--blue-mid); }
+
+.step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.step-content .step-title { font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.step-content .step-desc { font-size: 13px; color: var(--ink3); line-height: 1.5; }
+
+/* ── Kanban mockup ── */
+.board-mockup {
+  background: #f0f2f5;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 20px 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+}
+
+.board-mockup-inner { display: flex; gap: 10px; min-width: max-content; }
+
+.mock-col {
+  width: 180px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  overflow: hidden;
+}
+
+.mock-col-header {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  border-top: 3px solid;
+}
+
+.mock-col-body { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+
+.mock-card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11px;
+}
+
+.mock-card .mc-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.mc-cr { background: #dbeafe; color: #1d4ed8; }
+.mc-kts { background: #d1fae5; color: #065f46; }
+
+.mock-card .mc-name { font-weight: 600; color: #111; margin-bottom: 3px; }
+.mock-card .mc-id { color: #999; font-size: 10px; }
+
+/* ── Troubleshoot ── */
+.trouble-grid { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+
+.trouble-item {
+  background: var(--paper2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.trouble-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.trouble-head .t-icon { font-size: 16px; }
+.trouble-head .t-problem { font-weight: 600; font-size: 14px; color: var(--ink); }
+.trouble-head .t-arrow { margin-left: auto; color: var(--ink3); transition: transform .2s; font-size: 12px; }
+.trouble-item.open .t-arrow { transform: rotate(180deg); }
+
+.trouble-body { display: none; padding: 0 18px 16px; }
+.trouble-item.open .trouble-body { display: block; }
+
+.trouble-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.trouble-row .tr-label { font-size: 11px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.trouble-row .tr-val { font-size: 13px; color: var(--ink2); }
+
+/* ── Footer ── */
+.footer {
+  padding: 32px 0;
+  border-top: 1px solid var(--rule);
+  margin-top: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-left { font-size: 13px; color: var(--ink3); }
+.footer-right { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink3); }
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section { animation: fadeUp .4s ease both; }
+.section:nth-child(2) { animation-delay: .05s; }
+.section:nth-child(3) { animation-delay: .1s; }
+.section:nth-child(4) { animation-delay: .15s; }
+.section:nth-child(5) { animation-delay: .2s; }
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { padding: 24px 20px 60px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-tag">v1.0 — May 2026</div>
+    <div class="logo-title">Job Pipeline<br>Kanban Board</div>
+    <div class="logo-sub">User Guide</div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Overview</div>
+    <a href="#intro" class="active"><span class="nav-icon">📋</span> What is this?</a>
+    <a href="#boards"><span class="nav-icon">🗂</span> The Two Boards</a>
+
+    <div class="nav-section">Sales Pipeline</div>
+    <a href="#sales-stages"><span class="nav-icon">📊</span> Stages</a>
+    <a href="#sales-flow"><span class="nav-icon">➡️</span> Card Flow</a>
+
+    <div class="nav-section">Project Execution</div>
+    <a href="#cr-stages"><span class="nav-icon">⚡</span> C&R Electric</a>
+    <a href="#kts-stages"><span class="nav-icon">🏗</span> KTS Engineering</a>
+
+    <div class="nav-section">Daily Use</div>
+    <a href="#move"><span class="nav-icon">↔️</span> Moving Cards</a>
+    <a href="#archive"><span class="nav-icon">📦</span> Archive & Restore</a>
+    <a href="#filter"><span class="nav-icon">🔍</span> Filter & Search</a>
+
+    <div class="nav-section">Help</div>
+    <a href="#trouble"><span class="nav-icon">🛠</span> Troubleshooting</a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero" id="intro">
+    <div class="hero-eyebrow">C&R Electric · KTS Engineering Group</div>
+    <h1 class="hero-title">Job Pipeline<br><span>Kanban Board</span></h1>
+    <p class="hero-desc">A visual tracking system inside NetSuite that shows every job — from the first sales conversation all the way through project close-out — on a single screen.</p>
+    <div class="hero-badges">
+      <span class="badge badge-blue">📋 NetSuite</span>
+      <span class="badge badge-teal">⚡ C&R Electric</span>
+      <span class="badge badge-green">🏗 KTS Engineering</span>
+    </div>
+  </div>
+
+  <!-- Section 1: The Two Boards -->
+  <section class="section" id="boards">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>The Two Boards</h2>
+    </div>
+    <div class="card-grid">
+      <div class="info-card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Sales Pipeline</div>
+        <div class="card-desc">Jobs <strong>without</strong> a linked Project. Tracks everything from first contact to contract signing.</div>
+        <div class="card-sub">👤 Estimators · Sales · BD</div>
+      </div>
+      <div class="info-card">
+        <div class="card-icon">🏗</div>
+        <div class="card-title">Project Execution</div>
+        <div class="card-desc">Jobs <strong>with</strong> a linked Project. Tracks active field and engineering work.</div>
+        <div class="card-sub">👤 PMs · Project Leads · Field Supervisors</div>
+      </div>
+    </div>
+
+    <h3>What's on each card?</h3>
+    <div class="board-mockup">
+      <div class="board-mockup-inner">
+        <div class="mock-col">
+          <div class="mock-col-header" style="border-color:#1d4ed8;color:#1d4ed8;background:#eff6ff">
+            Prospect <span style="background:#1d4ed8;color:#fff;border-radius:99px;padding:1px 7px;font-size:10px">2</span>
+          </div>
+          <div class="mock-col-body">
+            <div class="mock-card">
+              <span class="mc-badge mc-cr">C&R</span>
+              <div class="mc-name">#52 Midland Office</div>
+              <div class="mc-id">🆔 MJ #13</div>
+            </div>
+            <div class="mock-card">
+              <span class="mc-badge mc-kts">KTS</span>
+              <div class="mc-name">#47 Fed Ex CY27</div>
+              <div class="mc-id">🆔 MJ #8</div>
+            </div>
+          </div>
+        </div>
+        <div class="mock-col">
+          <div class="mock-col-header" style="border-color:#854F0B;color:#854F0B;background:#fffbeb">
+            Proposal Sent <span style="background:#854F0B;color:#fff;border-radius:99px;padding:1px 7px;font-size:10px">3</span>
+          </div>
+          <div class="mock-col-body">
+            <div class="mock-card">
+              <span class="mc-badge mc-cr">C&R</span>
+              <div class="mc-name">#44 Brew Midland</div>
+              <div class="mc-id">🆔 MJ #6</div>
+            </div>
+          </div>
+        </div>
+        <div class="mock-col">
+          <div class="mock-col-header" style="border-color:#166534;color:#166534;background:#dcfce7">
+            Awarded <span style="background:#166534;color:#fff;border-radius:99px;padding:1px 7px;font-size:10px">1</span>
+          </div>
+          <div class="mock-col-body">
+            <div class="mock-card">
+              <span class="mc-badge mc-kts">KTS</span>
+              <div class="mc-name">#51 Case Systems</div>
+              <div class="mc-id">🆔 MJ #12</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Sales Pipeline Stages -->
+  <section class="section" id="sales-stages">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Sales Pipeline Stages</h2>
+    </div>
+    <p>The same stages apply to both C&R Electric and KTS Engineering. Cards move left → right as the job progresses.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Stage</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td class="td-num">1</td><td class="td-stage">Prospect</td><td>New opportunity identified — no estimating yet</td></tr>
+          <tr><td class="td-num">2</td><td class="td-stage">Estimating</td><td>Estimator assigned; takeoff and pricing in progress</td></tr>
+          <tr><td class="td-num">3</td><td class="td-stage">Proposal Sent</td><td>Quote / proposal delivered to the customer</td></tr>
+          <tr><td class="td-num">4</td><td class="td-stage">Negotiation</td><td>Back-and-forth on scope, price, or schedule</td></tr>
+          <tr><td class="td-num">5</td><td class="td-stage">Awarded</td><td>Customer has awarded the job verbally or formally</td></tr>
+          <tr><td class="td-num">6</td><td class="td-stage">Contract Review</td><td>Contract in legal / commercial review</td></tr>
+          <tr><td class="td-num">—</td><td class="td-lost">Lost</td><td>Opportunity closed — lost to competitor or cancelled</td></tr>
+          <tr><td class="td-num">—</td><td class="td-nobid">No Bid</td><td>Decision made not to pursue</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 3: Sales Flow -->
+  <section class="section" id="sales-flow">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>How a Card Appears & Moves</h2>
+    </div>
+    <h3>Creating a new card</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Sales creates a new Opportunity in NetSuite</div>
+          <div class="step-desc">Set the Customer and Subsidiary correctly before saving.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Save — the system does the rest</div>
+          <div class="step-desc">A Master Job is created automatically and the card appears on the Sales Pipeline board within seconds.</div>
+        </div>
+      </div>
+    </div>
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-content"><strong>Never create a Master Job manually.</strong> Always start from an Opportunity so all sync fields populate correctly.</div>
+    </div>
+
+    <h3>When a card leaves Sales Pipeline</h3>
+    <ul style="padding-left:1.5rem;color:var(--ink2);font-size:14px;line-height:2">
+      <li>A <strong>Project is linked</strong> to the Opportunity → card moves to Project Execution</li>
+      <li>Card is moved to <strong>Lost</strong> or <strong>No Bid</strong></li>
+      <li>Card is <strong>Archived</strong> manually</li>
+    </ul>
+  </section>
+
+  <!-- Section 4: C&R Stages -->
+  <section class="section" id="cr-stages">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Project Execution — C&R Electric</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Stage</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td class="td-num">1</td><td class="td-stage">Submittals</td><td>Submittals in preparation and review</td></tr>
+          <tr><td class="td-num">2</td><td class="td-stage">Material Procurement</td><td>Long-lead and release materials on order</td></tr>
+          <tr><td class="td-num">3</td><td class="td-stage">In Progress</td><td>Field installation active</td></tr>
+          <tr><td class="td-num">4</td><td class="td-stage">Punch List</td><td>Field punch items being resolved</td></tr>
+          <tr><td class="td-num">5</td><td class="td-stage">Closeouts</td><td>As-builts, O&Ms, final documentation</td></tr>
+          <tr><td class="td-num">6</td><td class="td-complete">Complete</td><td>Job complete and closed</td></tr>
+          <tr><td class="td-num">—</td><td class="td-hold">On Hold</td><td>Temporarily paused</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>How a C&R card gets here</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Job is in Awarded or Contract Review</div>
+          <div class="step-desc">On the Sales Pipeline board.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">PM creates a BlueCollar Project</div>
+          <div class="step-desc">And links it to the Opportunity record.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Card moves automatically</div>
+          <div class="step-desc">Disappears from Sales Pipeline and appears on C&R Execution at <strong>Submittals</strong>.</div>
+        </div>
+      </div>
+    </div>
+    <div class="alert alert-danger">
+      <div class="alert-icon">🚨</div>
+      <div class="alert-content"><strong>Card stuck in Sales Pipeline?</strong> Open the Project record and make sure the <strong>Master Job</strong> field is filled in, then save.</div>
+    </div>
+  </section>
+
+  <!-- Section 5: KTS Stages -->
+  <section class="section" id="kts-stages">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Project Execution — KTS Engineering</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Stage</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td class="td-num">1</td><td class="td-stage">Awarded</td><td>Project created — kickoff pending</td></tr>
+          <tr><td class="td-num">2</td><td class="td-stage">Pending</td><td>Scheduled but not yet started</td></tr>
+          <tr><td class="td-num">3</td><td class="td-stage">In Progress</td><td>Engineering work underway</td></tr>
+          <tr><td class="td-num">4</td><td class="td-stage">Punch List</td><td>Final items being resolved</td></tr>
+          <tr><td class="td-num">5</td><td class="td-stage">Closeouts</td><td>Closeout documents in progress</td></tr>
+          <tr><td class="td-num">6</td><td class="td-complete">Completed</td><td>Project complete</td></tr>
+          <tr><td class="td-num">—</td><td class="td-hold">On Hold</td><td>Temporarily paused</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 6: Moving Cards -->
+  <section class="section" id="move">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Moving a Card</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Click and hold on the card</div>
+          <div class="step-desc">Grab anywhere on the card body.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Drag to the destination column</div>
+          <div class="step-desc">Move left or right to any stage column. The column highlights when you hover over it.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Release — done</div>
+          <div class="step-desc">A toast notification confirms the update. The linked Opportunity status updates automatically in the background.</div>
+        </div>
+      </div>
+    </div>
+    <div class="alert alert-info">
+      <div class="alert-icon">ℹ️</div>
+      <div class="alert-content"><strong>Behind the scenes:</strong> Dragging a card updates the Master Job stage in NetSuite, which then syncs the Opportunity status automatically via a background script.</div>
+    </div>
+  </section>
+
+  <!-- Section 7: Archive -->
+  <section class="section" id="archive">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Archive & Restore</h2>
+    </div>
+    <div class="card-grid">
+      <div class="info-card">
+        <div class="card-icon">📦</div>
+        <div class="card-title">Archiving a Job</div>
+        <div class="card-desc">
+          <ol style="padding-left:1.2rem;margin-top:8px;font-size:13px;line-height:2">
+            <li>Click <strong>Archive</strong> on the card</li>
+            <li>Confirm the dialog</li>
+            <li>Card disappears from the active board</li>
+          </ol>
+        </div>
+        <div class="card-sub">The Master Job record is <strong>not deleted</strong> — only hidden.</div>
+      </div>
+      <div class="info-card">
+        <div class="card-icon">♻️</div>
+        <div class="card-title">Restoring a Job</div>
+        <div class="card-desc">
+          <ol style="padding-left:1.2rem;margin-top:8px;font-size:13px;line-height:2">
+            <li>Click <strong>🗂 Archived</strong> in the board header</li>
+            <li>Find the job in the archived view</li>
+            <li>Click <strong>Restore</strong></li>
+          </ol>
+        </div>
+        <div class="card-sub">Card reappears on the active board in its last stage.</div>
+      </div>
+    </div>
+    <div class="alert alert-success">
+      <div class="alert-icon">✅</div>
+      <div class="alert-content">All job history, notes, and linked records are preserved when archived. Archiving only hides the card — nothing is lost.</div>
+    </div>
+  </section>
+
+  <!-- Section 8: Filter -->
+  <section class="section" id="filter">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Filter & Search</h2>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Filter</th><th>How to use</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Company dropdown</strong></td><td>Switch between All Companies · C&R Electric · KTS Engineering Group</td></tr>
+          <tr><td><strong>Search box</strong></td><td>Free-text match against job name or Opportunity name — updates instantly as you type</td></tr>
+          <tr><td><strong>🗂 Archived button</strong></td><td>Toggle between active board and archived jobs view</td></tr>
+          <tr><td><strong>↻ Refresh button</strong></td><td>Reload the board to get the latest data from NetSuite</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 9: Troubleshooting -->
+  <section class="section" id="trouble">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>Troubleshooting</h2>
+    </div>
+    <div class="trouble-grid">
+
+      <div class="trouble-item" onclick="this.classList.toggle('open')">
+        <div class="trouble-head">
+          <span class="t-icon">🔍</span>
+          <span class="t-problem">Card not appearing on the board</span>
+          <span class="t-arrow">▼</span>
+        </div>
+        <div class="trouble-body">
+          <div class="trouble-row">
+            <div><div class="tr-label">Likely cause</div><div class="tr-val">Opportunity saved but no Master Job was created, or wrong Subsidiary on the Opportunity.</div></div>
+            <div><div class="tr-label">Fix</div><div class="tr-val">Open the Opportunity, confirm Subsidiary and Customer are set correctly, then re-save.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trouble-item" onclick="this.classList.toggle('open')">
+        <div class="trouble-head">
+          <span class="t-icon">🚫</span>
+          <span class="t-problem">Card stuck in Sales Pipeline after project was created</span>
+          <span class="t-arrow">▼</span>
+        </div>
+        <div class="trouble-body">
+          <div class="trouble-row">
+            <div><div class="tr-label">Likely cause</div><div class="tr-val">Project was created but not linked to the Opportunity — the Master Job field is blank on the Project.</div></div>
+            <div><div class="tr-label">Fix</div><div class="tr-val">Open the Project record → fill in the <strong>Master Job</strong> field → Save. Refresh the board.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trouble-item" onclick="this.classList.toggle('open')">
+        <div class="trouble-head">
+          <span class="t-icon">↩️</span>
+          <span class="t-problem">Opportunity status not updating after dragging a card</span>
+          <span class="t-arrow">▼</span>
+        </div>
+        <div class="trouble-body">
+          <div class="trouble-row">
+            <div><div class="tr-label">Likely cause</div><div class="tr-val">Script 2 is not deployed or deployed with the wrong trigger type.</div></div>
+            <div><div class="tr-label">Fix</div><div class="tr-val">Contact your NetSuite Administrator. Reference: master_job_opportunity_sync_ue must handle XEDIT events.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trouble-item" onclick="this.classList.toggle('open')">
+        <div class="trouble-head">
+          <span class="t-icon">🔒</span>
+          <span class="t-problem">Card won't drag / reverts on drop</span>
+          <span class="t-arrow">▼</span>
+        </div>
+        <div class="trouble-body">
+          <div class="trouble-row">
+            <div><div class="tr-label">Likely cause</div><div class="tr-val">Your NetSuite role doesn't have Edit permission on the Master Job record.</div></div>
+            <div><div class="tr-label">Fix</div><div class="tr-val">Contact your NetSuite Administrator to verify your role has at least Edit access on customrecord_master_job.</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="alert alert-info" style="margin-top:24px">
+      <div class="alert-icon">📞</div>
+      <div class="alert-content"><strong>Still stuck?</strong> Contact your NetSuite Administrator with a screenshot of the board and the affected job's MJ number (shown on the card as 🆔 MJ #XX).</div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <!-- <div class="footer">
+    <div class="footer-left">Job Pipeline Kanban Board · C&R Electric · KTS Engineering Group</div>
+    <div class="footer-right">v1.0 · May 2026</div>
+  </div> -->
+
+  <div class="footer">
+    <div class="footer-left">Khaled Sharaf · khaledsharaf051@gmail.com</div>
+    <div class="footer-right">+20 111 370 8464</div>
+  </div>
+</main>
+</div>
+
+<script>
+// Active nav on scroll
+const sections = document.querySelectorAll('section[id], .hero[id]');
+const navLinks = document.querySelectorAll('.nav a');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.nav a[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
